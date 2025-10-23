@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoVision | Live Cryptocurrency Market</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #111111;
+            --card-bg: rgba(30, 30, 30, 0.7);
+            --accent-green: #00ff88;
+            --accent-purple: #8a2be2;
+            --accent-blue: #0066ff;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --glow-green: 0 0 10px rgba(0, 255, 136, 0.7);
+            --glow-purple: 0 0 10px rgba(138, 43, 226, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(10, 10, 10, 0.9);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            text-shadow: var(--glow-green);
+        }
+
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: var(--glow-green);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(138, 43, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent-green), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-green);
+            color: var(--primary-bg);
+        }
+
+        .btn-primary:hover {
+            box-shadow: var(--glow-green);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: var(--glow-green);
+            transform: translateY(-2px);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 4rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent-green), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Crypto Cards */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .crypto-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crypto-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(138, 43, 226, 0.05));
+            z-index: -1;
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), var(--glow-green);
+            border-color: var(--accent-green);
+        }
+
+        .crypto-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .crypto-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: var(--secondary-bg);
+        }
+
+        .crypto-name {
+            font-weight: 600;
+        }
+
+        .crypto-symbol {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .crypto-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .crypto-change {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .positive {
+            color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .negative {
+            color: #ff3366;
+            background: rgba(255, 51, 102, 0.1);
+        }
+
+        /* Market Table */
+        .market-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .market-table th {
+            background: var(--secondary-bg);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .market-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .market-table tr {
+            transition: all 0.3s ease;
+        }
+
+        .market-table tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Portfolio Section */
+        .portfolio-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), var(--glow-purple);
+            border-color: var(--accent-purple);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        /* News Cards */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), var(--glow-green);
+            border-color: var(--accent-green);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 180px;
+            background: var(--secondary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .news-content {
+            padding: 1.5rem;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 4px;
+            background: var(--secondary-bg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: var(--glow-green);
+        }
+
+        textarea.form-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--secondary-bg);
+            padding: 3rem 2rem 1.5rem;
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h3 {
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-green);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: var(--accent-green);
+            color: var(--primary-bg);
+            transform: translateY(-3px);
+            box-shadow: var(--glow-green);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 255, 136, 0.3);
+            border-left: 4px solid var(--accent-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Ticker Styles */
+        .ticker-container {
+            background: var(--secondary-bg);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            overflow: hidden;
+            padding: 0.5rem 0;
+        }
+
+        .ticker {
+            display: flex;
+            animation: ticker-scroll 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            margin-right: 2rem;
+            white-space: nowrap;
+        }
+
+        .ticker-symbol {
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .ticker-price {
+            margin-right: 0.5rem;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Crypto data (mock for demo)
+        const mockCryptoData = [
+            { id: 1, name: 'Bitcoin', symbol: 'BTC', price: 45231.45, change: 2.34, marketCap: 845231456123, volume: 28452314561, icon: '₿' },
+            { id: 2, name: 'Ethereum', symbol: 'ETH', price: 2456.78, change: -1.23, marketCap: 295623456123, volume: 15452314561, icon: 'Ξ' },
+            { id: 3, name: 'Solana', symbol: 'SOL', price: 102.45, change: 5.67, marketCap: 41256345612, volume: 3523145612, icon: 'S' },
+            { id: 4, name: 'Cardano', symbol: 'ADA', price: 0.52, change: 0.89, marketCap: 18256345612, volume: 852314561, icon: 'A' }
+        ];
+
+        // News data (mock for demo)
+        const mockNewsData = [
+            { id: 1, title: 'Bitcoin Reaches New All-Time High Amid Institutional Adoption', date: '2023-11-15', excerpt: 'Major financial institutions continue to add Bitcoin to their portfolios, driving prices to record levels.' },
+            { id: 2, title: 'Ethereum 2.0 Upgrade Nears Completion', date: '2023-11-14', excerpt: 'The long-awaited Ethereum upgrade promises to reduce energy consumption and increase transaction speeds.' },
+            { id: 3, title: 'Regulatory Framework for Cryptocurrencies Takes Shape', date: '2023-11-13', excerpt: 'Global regulators are working together to create comprehensive guidelines for the crypto industry.' }
+        ];
+
+        // Simple Components without Hooks
+        function Header({ activePage, onPageChange }) {
+            return (
+                <header>
+                    <div className="header-container">
+                        <div className="logo">
+                            <div className="logo-icon">C</div>
+                            <span>CryptoVision</span>
+                        </div>
+                        <nav>
+                            <ul>
+                                <li><a 
+                                    href="#" 
+                                    className={activePage === 'home' ? 'active' : ''} 
+                                    onClick={(e) => { e.preventDefault(); onPageChange('home'); }}
+                                >Home</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activePage === 'market' ? 'active' : ''} 
+                                    onClick={(e) => { e.preventDefault(); onPageChange('market'); }}
+                                >Market</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activePage === 'portfolio' ? 'active' : ''} 
+                                    onClick={(e) => { e.preventDefault(); onPageChange('portfolio'); }}
+                                >Portfolio</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activePage === 'news' ? 'active' : ''} 
+                                    onClick={(e) => { e.preventDefault(); onPageChange('news'); }}
+                                >News</a></li>
+                                <li><a 
+                                    href="#" 
+                                    className={activePage === 'about' ? 'active' : ''} 
+                                    onClick={(e) => { e.preventDefault(); onPageChange('about'); }}
+                                >About</a></li>
+                            </ul>
+                        </nav>
+                        <button className="btn btn-secondary">Theme</button>
+                    </div>
+                </header>
+            );
+        }
+
+        function Ticker({ cryptoData }) {
+            return (
+                <div className="ticker-container">
+                    <div className="ticker">
+                        {cryptoData.map(crypto => (
+                            <div key={crypto.id} className="ticker-item">
+                                <span className="ticker-symbol">{crypto.symbol}</span>
+                                <span className="ticker-price">${crypto.price.toLocaleString()}</span>
+                                <span className={`crypto-change ${crypto.change >= 0 ? 'positive' : 'negative'}`}>
+                                    {crypto.change >= 0 ? '+' : ''}{crypto.change}%
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function CryptoCard({ crypto, onAddToPortfolio }) {
+            return (
+                <div className="crypto-card">
+                    <div className="crypto-header">
+                        <div className="crypto-icon">{crypto.icon}</div>
+                        <div>
+                            <div className="crypto-name">{crypto.name}</div>
+                            <div className="crypto-symbol">{crypto.symbol}</div>
+                        </div>
+                    </div>
+                    <div className="crypto-price">${crypto.price.toLocaleString()}</div>
+                    <span className={`crypto-change ${crypto.change >= 0 ? 'positive' : 'negative'}`}>
+                        {crypto.change >= 0 ? '+' : ''}{crypto.change}%
+                    </span>
+                    <button 
+                        className="btn btn-secondary" 
+                        style={{marginTop: '1rem', width: '100%'}}
+                        onClick={() => onAddToPortfolio(crypto)}
+                    >
+                        Add to Portfolio
+                    </button>
+                </div>
+            );
+        }
+
+        function MarketTable({ cryptoData, onAddToPortfolio }) {
+            return (
+                <div className="market-table-container">
+                    <table className="market-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>24h Change</th>
+                                <th>Market Cap</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {cryptoData.map(crypto => (
+                                <tr key={crypto.id}>
+                                    <td>{crypto.id}</td>
+                                    <td>
+                                        <div className="crypto-header">
+                                            <div className="crypto-icon">{crypto.icon}</div>
+                                            <div>
+                                                <div className="crypto-name">{crypto.name}</div>
+                                                <div className="crypto-symbol">{crypto.symbol}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${crypto.price.toLocaleString()}</td>
+                                    <td>
+                                        <span className={`crypto-change ${crypto.change >= 0 ? 'positive' : 'negative'}`}>
+                                            {crypto.change >= 0 ? '+' : ''}{crypto.change}%
+                                        </span>
+                                    </td>
+                                    <td>${(crypto.marketCap / 1000000000).toFixed(2)}B</td>
+                                    <td>
+                                        <button 
+                                            className="btn btn-secondary" 
+                                            onClick={() => onAddToPortfolio(crypto)}
+                                        >
+                                            Add
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        }
+
+        function NewsCard({ news }) {
+            return (
+                <div className="news-card">
+                    <div className="news-image">
+                        <span>News Image</span>
+                    </div>
+                    <div className="news-content">
+                        <h3 className="news-title">{news.title}</h3>
+                        <div className="news-date">{news.date}</div>
+                        <p>{news.excerpt}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        function Home({ cryptoData, onAddToPortfolio }) {
+            const topCryptos = cryptoData.slice(0, 4);
+            
+            return (
+                <>
+                    <section className="hero">
+                        <div className="hero-bg"></div>
+                        <div className="hero-content">
+                            <h1>Track The Crypto Market</h1>
+                            <p>Real-time cryptocurrency prices, portfolio tracking, and the latest news - all in one place.</p>
+                            <div className="cta-buttons">
+                                <button className="btn btn-primary">Get Started</button>
+                                <button className="btn btn-secondary">Learn More</button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <section>
+                        <div className="section-header">
+                            <h2 className="section-title">Top Cryptocurrencies</h2>
+                            <p className="section-subtitle">Track the performance of the most popular cryptocurrencies in real-time</p>
+                        </div>
+                        
+                        <div className="crypto-grid">
+                            {topCryptos.map(crypto => (
+                                <CryptoCard 
+                                    key={crypto.id} 
+                                    crypto={crypto} 
+                                    onAddToPortfolio={onAddToPortfolio}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                    
+                    <section>
+                        <div className="section-header">
+                            <h2 className="section-title">Market Overview</h2>
+                            <p className="section-subtitle">Complete view of the cryptocurrency market with real-time data</p>
+                        </div>
+                        
+                        <div className="chart-container">
+                            <h3 style={{textAlign: 'center', marginBottom: '1rem', color: 'var(--accent-green)'}}>Market Trends</h3>
+                            <div style={{height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--secondary-bg)', borderRadius: '8px'}}>
+                                <p style={{color: 'var(--text-secondary)'}}>Interactive Chart Would Appear Here</p>
+                            </div>
+                        </div>
+                        
+                        <MarketTable cryptoData={cryptoData} onAddToPortfolio={onAddToPortfolio} />
+                    </section>
+                </>
+            );
+        }
+
+        function Market({ cryptoData, onAddToPortfolio }) {
+            return (
+                <section>
+                    <div className="section-header">
+                        <h2 className="section-title">Cryptocurrency Market</h2>
+                        <p className="section-subtitle">Complete list of cryptocurrencies with real-time prices and market data</p>
+                    </div>
+                    
+                    <MarketTable cryptoData={cryptoData} onAddToPortfolio={onAddToPortfolio} />
+                </section>
+            );
+        }
+
+        function Portfolio({ portfolio, onRemoveFromPortfolio }) {
+            return (
+                <section>
+                    <div className="section-header">
+                        <h2 className="section-title">Your Portfolio</h2>
+                        <p className="section-subtitle">Track your cryptocurrency investments and performance</p>
+                    </div>
+                    
+                    <div className="portfolio-stats">
+                        <div className="stat-card">
+                            <div className="stat-value">${portfolio.reduce((total, item) => total + (item.amount * item.price), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div className="stat-label">Total Value</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value positive">+${
+                                portfolio.length > 0 ? 
+                                (portfolio.reduce((total, item) => total + (item.amount * item.price), 0) * 0.0234).toFixed(2) 
+                                : '0.00'
+                            }</div>
+                            <div className="stat-label">24h Change</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-value">{portfolio.length}</div>
+                            <div className="stat-label">Assets</div>
+                        </div>
+                    </div>
+                    
+                    <div className="chart-container">
+                        <h3 style={{textAlign: 'center', marginBottom: '1rem', color: 'var(--accent-green)'}}>Portfolio Distribution</h3>
+                        <div style={{height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--secondary-bg)', borderRadius: '8px'}}>
+                            <p style={{color: 'var(--text-secondary)'}}>Portfolio Chart Would Appear Here</p>
+                        </div>
+                    </div>
+                    
+                    {portfolio.length > 0 ? (
+                        <div className="market-table-container">
+                            <table className="market-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset</th>
+                                        <th>Price</th>
+                                        <th>Holdings</th>
+                                        <th>Value</th>
+                                        <th>24h Change</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {portfolio.map(crypto => (
+                                        <tr key={crypto.id}>
+                                            <td>
+                                                <div className="crypto-header">
+                                                    <div className="crypto-icon">{crypto.icon}</div>
+                                                    <div>
+                                                        <div className="crypto-name">{crypto.name}</div>
+                                                        <div className="crypto-symbol">{crypto.symbol}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>${crypto.price.toLocaleString()}</td>
+                                            <td>{crypto.amount} {crypto.symbol}</td>
+                                            <td>${(crypto.amount * crypto.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                            <td>
+                                                <span className={`crypto-change ${crypto.change >= 0 ? 'positive' : 'negative'}`}>
+                                                    {crypto.change >= 0 ? '+' : ''}{crypto.change}%
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button 
+                                                    className="btn btn-secondary" 
+                                                    onClick={() => onRemoveFromPortfolio(crypto.id)}
+                                                >
+                                                    Remove
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="chart-container" style={{textAlign: 'center'}}>
+                            <h3>Your portfolio is empty</h3>
+                            <p>Add cryptocurrencies to track your investments</p>
+                        </div>
+                    )}
+                </section>
+            );
+        }
+
+        function News({ newsData }) {
+            return (
+                <section>
+                    <div className="section-header">
+                        <h2 className="section-title">Crypto News</h2>
+                        <p className="section-subtitle">Latest news and updates from the cryptocurrency world</p>
+                    </div>
+                    
+                    <div className="news-grid">
+                        {newsData.map(news => (
+                            <NewsCard key={news.id} news={news} />
+                        ))}
+                    </div>
+                </section>
+            );
+        }
+
+        function About() {
+            return (
+                <section>
+                    <div className="section-header">
+                        <h2 className="section-title">About CryptoVision</h2>
+                        <p className="section-subtitle">Your premier destination for cryptocurrency market data and insights</p>
+                    </div>
+                    
+                    <div className="chart-container">
+                        <h3>Our Mission</h3>
+                        <p style={{marginBottom: '1.5rem'}}>
+                            CryptoVision is dedicated to providing accurate, real-time cryptocurrency market data, 
+                            comprehensive portfolio tracking, and the latest news from the blockchain world. 
+                            Our platform is designed for both beginners and experienced traders who need reliable 
+                            information to make informed decisions.
+                        </p>
+                        
+                        <h3>Features</h3>
+                        <ul style={{paddingLeft: '1.5rem', marginBottom: '1.5rem'}}>
+                            <li>Real-time cryptocurrency prices and market data</li>
+                            <li>Portfolio tracking with performance analytics</li>
+                            <li>Latest news and updates from the crypto world</li>
+                            <li>Interactive charts and market analysis tools</li>
+                            <li>User-friendly interface with dark/light themes</li>
+                        </ul>
+                        
+                        <h3>Contact Us</h3>
+                        <form>
+                            <div className="form-group">
+                                <label className="form-label">Name</label>
+                                <input type="text" className="form-input" placeholder="Your name" />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label">Email</label>
+                                <input type="email" className="form-input" placeholder="Your email" />
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label">Message</label>
+                                <textarea className="form-input" placeholder="Your message"></textarea>
+                            </div>
+                            <button type="submit" className="btn btn-primary">Send Message</button>
+                        </form>
+                    </div>
+                </section>
+            );
+        }
+
+        function Footer({ onPageChange }) {
+            return (
+                <footer>
+                    <div className="footer-content">
+                        <div className="footer-column">
+                            <h3>CryptoVision</h3>
+                            <p>Your premier destination for cryptocurrency market data and insights.</p>
+                            <div className="social-links">
+                                <a href="#" className="social-icon">f</a>
+                                <a href="#" className="social-icon">t</a>
+                                <a href="#" className="social-icon">in</a>
+                                <a href="#" className="social-icon">ig</a>
+                            </div>
+                        </div>
+                        
+                        <div className="footer-column">
+                            <h3>Quick Links</h3>
+                            <ul className="footer-links">
+                                <li><a href="#" onClick={(e) => { e.preventDefault(); onPageChange('home'); }}>Home</a></li>
+                                <li><a href="#" onClick={(e) => { e.preventDefault(); onPageChange('market'); }}>Market</a></li>
+                                <li><a href="#" onClick={(e) => { e.preventDefault(); onPageChange('portfolio'); }}>Portfolio</a></li>
+                                <li><a href="#" onClick={(e) => { e.preventDefault(); onPageChange('news'); }}>News</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div className="footer-column">
+                            <h3>Resources</h3>
+                            <ul className="footer-links">
+                                <li><a href="#">Help Center</a></li>
+                                <li><a href="#">API Documentation</a></li>
+                                <li><a href="#">Market Analysis</a></li>
+                                <li><a href="#">Blog</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div className="footer-column">
+                            <h3>Legal</h3>
+                            <ul className="footer-links">
+                                <li><a href="#">Privacy Policy</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Cookie Policy</a></li>
+                                <li><a href="#">Disclaimer</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div className="footer-bottom">
+                        <p>&copy; 2023 CryptoVision. All rights reserved.</p>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Main App Component using React Class
+        class App extends React.Component {
+            constructor(props) {
+                super(props);
+                this.state = {
+                    activePage: 'home',
+                    cryptoData: [],
+                    newsData: [],
+                    portfolio: [],
+                    loading: true
+                };
+                
+                this.handlePageChange = this.handlePageChange.bind(this);
+                this.handleAddToPortfolio = this.handleAddToPortfolio.bind(this);
+                this.handleRemoveFromPortfolio = this.handleRemoveFromPortfolio.bind(this);
+            }
+            
+            componentDidMount() {
+                // Simulate API call
+                setTimeout(() => {
+                    this.setState({
+                        cryptoData: mockCryptoData,
+                        newsData: mockNewsData,
+                        loading: false
+                    });
+                }, 1000);
+            }
+            
+            handlePageChange(page) {
+                this.setState({ activePage: page });
+            }
+            
+            handleAddToPortfolio(crypto) {
+                if (!this.state.portfolio.find(item => item.id === crypto.id)) {
+                    this.setState({
+                        portfolio: [...this.state.portfolio, { ...crypto, amount: 1 }]
+                    });
+                }
+            }
+            
+            handleRemoveFromPortfolio(id) {
+                this.setState({
+                    portfolio: this.state.portfolio.filter(item => item.id !== id)
+                });
+            }
+            
+            render() {
+                const { activePage, cryptoData, newsData, portfolio, loading } = this.state;
+                
+                return (
+                    <div className="app">
+                        <Header activePage={activePage} onPageChange={this.handlePageChange} />
+                        <Ticker cryptoData={cryptoData} />
+                        
+                        {loading ? (
+                            <div className="spinner"></div>
+                        ) : (
+                            <>
+                                {activePage === 'home' && <Home cryptoData={cryptoData} onAddToPortfolio={this.handleAddToPortfolio} />}
+                                {activePage === 'market' && <Market cryptoData={cryptoData} onAddToPortfolio={this.handleAddToPortfolio} />}
+                                {activePage === 'portfolio' && <Portfolio 
+                                    portfolio={portfolio} 
+                                    onRemoveFromPortfolio={this.handleRemoveFromPortfolio}
+                                />}
+                                {activePage === 'news' && <News newsData={newsData} />}
+                                {activePage === 'about' && <About />}
+                            </>
+                        )}
+                        
+                        <Footer onPageChange={this.handlePageChange} />
+                    </div>
+                );
+            }
+        }
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
